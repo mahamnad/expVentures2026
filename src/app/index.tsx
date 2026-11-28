@@ -1,98 +1,135 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const COLORS = {
+  background: '#EEF2F6',
+  ink: '#14213D',
+  muted: '#5B6678',
+  surface: '#FFFFFF',
+  accent: '#6C4DFF',
+  accentSoft: '#E4DEFF',
+};
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+const SECTIONS = [
+  { id: 'a', title: 'Feature one', body: 'Describe what your first feature does.' },
+  { id: 'b', title: 'Feature two', body: 'Describe what your second feature does.' },
+  { id: 'c', title: 'Feature three', body: 'Describe what your third feature does.' },
+];
 
 export default function HomeScreen() {
+  const [taps, setTaps] = useState(0);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title}>Your App Name</Text>
+        <Text style={styles.subtitle}>
+          A short line about what this app helps people do.
+        </Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <View style={styles.testCard}>
+          <Text style={styles.testLabel}>Connection test</Text>
+          <Text style={styles.testCount}>{taps}</Text>
+          <Pressable
+            onPress={() => setTaps(taps + 1)}
+            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.buttonText}>Tap me</Text>
+          </Pressable>
+          <Text style={styles.testHint}>
+            Change any text in this file and save. The app on your phone should update
+            on its own.
+          </Text>
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        {SECTIONS.map((section) => (
+          <View key={section.id} style={styles.card}>
+            <Text style={styles.cardTitle}>{section.title}</Text>
+            <Text style={styles.cardBody}>{section.body}</Text>
+          </View>
+        ))}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: COLORS.background,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  content: {
+    padding: 24,
+    paddingBottom: 48,
   },
   title: {
-    textAlign: 'center',
+    fontSize: 34,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    color: COLORS.ink,
+    marginTop: 12,
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: {
+    fontSize: 16,
+    lineHeight: 24,
+    color: COLORS.muted,
+    marginTop: 8,
+    marginBottom: 24,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  testCard: {
+    backgroundColor: COLORS.accentSoft,
+    borderRadius: 24,
+    padding: 24,
+    marginBottom: 20,
+  },
+  testLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: COLORS.accent,
+  },
+  testCount: {
+    fontSize: 64,
+    fontWeight: '800',
+    color: COLORS.ink,
+    marginVertical: 8,
+  },
+  button: {
+    alignSelf: 'flex-start',
+    backgroundColor: COLORS.accent,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+  },
+  buttonPressed: {
+    opacity: 0.8,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  testHint: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: COLORS.muted,
+    marginTop: 16,
+  },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 12,
+    padding: 18,
+    marginBottom: 12,
+  },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.ink,
+  },
+  cardBody: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: COLORS.muted,
+    marginTop: 4,
   },
 });
