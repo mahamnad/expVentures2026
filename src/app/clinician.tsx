@@ -1,207 +1,91 @@
-import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Card, ChangesList, Chip, LevelPill, PrimaryButton } from '../components/kit';
-import { useApp } from '../lib/store';
-import { COLORS } from '../lib/theme';
-import { Level, symptomLabel, whatChanged } from '../lib/triage';
-
-const RANK: Record<Level, number> = { emergency: 0, urgent: 1, monitor: 2 };
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Text } from '../components/Emo';
+import { useApp } from '../store';
+import { RANK } from '../data';
+import { levelStyle } from '../theme';
+import { Card, H, P, Small, Btn, Chip, Input, Seg, Screen } from '../components/UI';
 
 const REPLIES = [
   "Please come in today. We'll call to arrange a time.",
-  "We'd like to speak with you by phone within the hour.",
+  'We would like to speak with you by phone within the hour.',
   'Thank you for telling us. A nurse will call you tomorrow morning.',
   'Thanks for the update. Nothing here worries us. Keep checking in.',
 ];
-
 const ANSWER_STARTERS = [
   "Thank you for asking. This is very common, and you're not alone. Please book a visit with your care team so we can take a look.",
   'Thank you for asking. Based on what you shared, please call your care team today so we can look at this more closely.',
-  "Thank you for trusting us with this. It can be treated, and help is available. If you ever feel unsafe, call or text 9-8-8 or call 911.",
+  'Thank you for trusting us with this. It can be treated, and help is available. If you ever feel unsafe, call or text 9-8-8 or call 911.',
 ];
-
 const ANSWERED_BY = 'Postpartum nurse (demo)';
 
-export default function ClinicianScreen() {
-  const { checkIns, persona, respond, questions, answerQuestion } = useApp();
-  const [tab, setTab] = useState<'checkins' | 'questions'>('checkins');
+export default function Clinician() {
+  const { c, queue, acknowledge, ledger, questions, answerQuestion } = useApp();
+  const [tab, setTab] = useState('checkins');
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [answers, setAnswers] = useState<Record<string, string>>({});
-
-  const openQuestions = questions.filter((q) => q.status === 'sent').length;
-
-  // Open items first, then by urgency.
-  const queue = [...checkIns].sort((a, b) => {
-    if (a.status !== b.status) return a.status === 'sent' ? -1 : 1;
-    if (RANK[a.level] !== RANK[b.level]) return RANK[a.level] - RANK[b.level];
-    return 0;
+  const open = questions.filter((q: any) => q.status === 'sent').length;
+  const sorted = [...queue].sort((a, b) => {
+    if (a.status !== b.status) return a.status === 'new' ? -1 : 1;
+    return RANK[b.level as 'green'] - RANK[a.level as 'green'];
   });
-
-  const sortedQuestions = [...questions].sort((a, b) => (a.status === b.status ? 0 : a.status === 'sent' ? -1 : 1));
-
   return (
-    <ScrollView style={{ backgroundColor: COLORS.bg }} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      <View style={s.row}>
-        <Chip label="Check-ins" selected={tab === 'checkins'} onPress={() => setTab('checkins')} />
-        <Chip
-          label={`Anonymous questions${openQuestions ? ` (${openQuestions})` : ''}`}
-          selected={tab === 'questions'}
-          onPress={() => setTab('questions')}
-        />
-      </View>
-
-      {tab === 'checkins' && (
-        <>
-          <Text style={s.fine}>
-            One patient's recent check-ins, sorted by urgency, with what changed since the last one. Fictional data.
-          </Text>
-
-          {queue.length === 0 && <Text style={s.fine}>No check-ins yet. Send one from the Check-in tab and it will appear here.</Text>}
-
-          {queue.map((c) => {
-            const prev = checkIns[checkIns.findIndex((x) => x.id === c.id) + 1];
-            const open = c.status === 'sent';
-            return (
-              <Card key={c.id} style={{ gap: 10 }}>
-                <View style={s.head}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={s.name}>
-                      {c.patientName} · Day {c.day}
-                    </Text>
-                    <Text style={s.fine}>
-                      {persona.birthLabel} · {c.when}
-                    </Text>
-                  </View>
-                  <LevelPill level={c.level} />
-                </View>
-
-                {persona.conditions.length > 0 && <Text style={s.fine}>History: {persona.conditions.join(', ')}</Text>}
-
-                {c.flags.length > 0 && (
-                  <View style={s.flagRow}>
-                    {c.flags.map((f) => (
-                      <View key={f} style={s.flag}>
-                        <Text style={s.flagText}>{f}</Text>
-                      </View>
-                    ))}
-                  </View>
-                )}
-
-                {c.symptoms.length > 0 && <Text style={s.body}>Reported: {c.symptoms.map(symptomLabel).join(' · ')}</Text>}
-                {c.note ? <Text style={s.body}>"{c.note}"</Text> : null}
-
-                <Text style={s.h2}>What's changed</Text>
-                <ChangesList changes={whatChanged(prev, c)} />
-
-                {open ? (
-                  <View style={{ gap: 8 }}>
-                    <Text style={s.h2}>Reply to patient</Text>
-                    {REPLIES.map((r) => (
-                      <Chip key={r} label={r} selected={picked[c.id] === r} onPress={() => setPicked((p) => ({ ...p, [c.id]: r }))} />
-                    ))}
-                    <PrimaryButton
-                      label="Send reply and mark reviewed"
-                      disabled={!picked[c.id]}
-                      onPress={() => respond(c.id, picked[c.id])}
-                    />
-                  </View>
-                ) : (
-                  <View style={s.done}>
-                    <Text style={s.doneLabel}>✓ Reviewed</Text>
-                    {c.response ? <Text style={s.body}>{c.response}</Text> : null}
-                  </View>
-                )}
-              </Card>
-            );
-          })}
-        </>
-      )}
-
+    <Screen backTo="/more" title="Care team view" sub="Only patients who reported a concern appear here, sorted by urgency. Fictional data.">
+      <Seg value={tab} onChange={setTab} options={[{ k: 'checkins', t: '🚩 Flagged' }, { k: 'questions', t: `🔒 Anonymous (${open})` }]} />
       {tab === 'questions' && (
         <>
-          <Text style={s.fine}>
-            No names. Context appears only if the patient chose to share it. Anonymous questions can't be urgent
-            escalations, so patients are told to use Check-in or call 911 for anything urgent.
-          </Text>
-
-          {questions.length === 0 && (
-            <Text style={s.fine}>No questions yet. Send one from the Ask tab and it will appear here.</Text>
-          )}
-
-          {sortedQuestions.map((q) => {
-            const open = q.status === 'sent';
-            const draft = answers[q.id] ?? '';
-            return (
-              <Card key={q.id} style={{ gap: 10 }}>
-                <View style={s.head}>
-                  <View style={s.catTag}>
-                    <Text style={s.catText}>{q.category}</Text>
-                  </View>
-                  <Text style={s.fine}>{q.when}</Text>
+          <Small style={{ marginBottom: 8 }}>These moms are anonymous: you only see the question and any background she chose to share.</Small>
+          {questions.length === 0 && <P>No anonymous questions yet. Send one from the Ask tab, then come back here to answer it.</P>}
+          {questions.map((q: any) => (
+            <Card key={q.id}>
+              <Small>{q.category} · {q.when} · {q.publish ? 'OK to share answer' : 'Private answer'}</Small>
+              <P style={{ marginVertical: 4 }}>{q.text}</P>
+              {q.context && <Small>Background shared: {q.context}</Small>}
+              {q.status === 'sent' ? (
+                <View style={{ marginTop: 6 }}>
+                  {ANSWER_STARTERS.map((a) => <Chip key={a} label={a} onPress={() => setAnswers((x) => ({ ...x, [q.id]: a }))} />)}
+                  <Input value={answers[q.id] || ''} onChangeText={(t: string) => setAnswers((x) => ({ ...x, [q.id]: t }))} placeholder="Write an answer, or tap a starter above" multiline />
+                  <Btn kind="good" label="Send answer" disabled={!(answers[q.id] || '').trim()} onPress={() => answerQuestion(q.id, answers[q.id].trim(), ANSWERED_BY)} />
                 </View>
-                <Text style={s.body}>{q.text}</Text>
-                <Text style={s.fine}>{q.context ? `Context: ${q.context}` : 'No context shared'}</Text>
-                {q.publish && <Text style={s.fine}>The patient agreed to share this answer with other moms.</Text>}
-
-                {open ? (
-                  <View style={{ gap: 8 }}>
-                    <Text style={s.h2}>Your answer</Text>
-                    {ANSWER_STARTERS.map((a) => (
-                      <Chip key={a} label={a} onPress={() => setAnswers((x) => ({ ...x, [q.id]: a }))} />
-                    ))}
-                    <TextInput
-                      value={draft}
-                      onChangeText={(t) => setAnswers((x) => ({ ...x, [q.id]: t }))}
-                      multiline
-                      placeholder="Write an answer, or tap a starter above"
-                      placeholderTextColor={COLORS.muted}
-                      style={s.input}
-                    />
-                    <PrimaryButton
-                      label="Send answer"
-                      disabled={!draft.trim()}
-                      onPress={() => answerQuestion(q.id, draft.trim(), ANSWERED_BY)}
-                    />
-                  </View>
-                ) : (
-                  <View style={s.done}>
-                    <Text style={s.doneLabel}>✓ Answered</Text>
-                    <Text style={s.body}>{q.answer?.text}</Text>
-                  </View>
-                )}
-              </Card>
-            );
-          })}
+              ) : <P style={{ color: c.green, marginTop: 6 }}>✔ Answered</P>}
+            </Card>
+          ))}
         </>
       )}
-    </ScrollView>
+      {tab === 'checkins' && sorted.length === 0 && <P>No flagged patients.</P>}
+      {tab === 'checkins' && sorted.map((q) => {
+        const L = levelStyle(c, q.level);
+        return (
+          <Card key={q.id} style={{ borderColor: L.fg, borderWidth: 2, opacity: q.status === 'acknowledged' ? 0.7 : 1 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ color: L.fg, fontWeight: '800' }}>{L.mark} {q.level === 'red' ? 'URGENT' : 'Needs review'}</Text>
+              <Small>{q.time}</Small>
+            </View>
+            <H style={{ marginTop: 4 }}>{q.patientName}</H>
+            <Small>Day {q.day} · {q.deliveryLabel}</Small>
+            <P style={{ marginTop: 6 }}>{q.reasons.join(' · ')}</P>
+            {q.changes?.length > 0 && (
+              <View style={{ marginTop: 8 }}>
+                <Small style={{ fontWeight: '800' }}>WHAT CHANGED</Small>
+                {q.changes.map((ch: any, i: number) => (
+                  <P key={i} style={{ color: ch.tone === 'worse' ? c.red : ch.tone === 'better' ? c.green : c.text }}>{ch.arrow} {ch.text}</P>
+                ))}
+              </View>
+            )}
+            {q.status === 'new' ? (
+              <View style={{ marginTop: 8 }}>
+                {REPLIES.map((r) => <Chip key={r} label={r} selected={picked[q.id] === r} onPress={() => setPicked((p) => ({ ...p, [q.id]: r }))} />)}
+                <Btn kind="good" label="Send reply and mark reviewed" disabled={!picked[q.id]} onPress={() => acknowledge(q.id, picked[q.id])} />
+              </View>
+            ) : <P style={{ color: c.green, marginTop: 8 }}>✔ Acknowledged at {q.ackTime}: “{q.ackReply}”</P>}
+          </Card>
+        );
+      })}
+      <Card>
+        <H>🔐 Trust Ledger</H>
+        <Small style={{ marginBottom: 6 }}>Every action is logged so the patient sees that someone responded.</Small>
+        {ledger.length === 0 ? <P>No actions yet.</P> : ledger.map((l: any) => <P key={l.id}>• {l.text}</P>)}
+      </Card>
+    </Screen>
   );
 }
-
-const s = StyleSheet.create({
-  content: { padding: 20, paddingBottom: 48, gap: 14 },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  fine: { fontSize: 13, lineHeight: 19, color: COLORS.muted },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  name: { fontSize: 18, fontWeight: '800', color: COLORS.ink },
-  h2: { fontSize: 14, fontWeight: '800', color: COLORS.ink, marginTop: 4 },
-  body: { fontSize: 15, lineHeight: 22, color: COLORS.ink },
-  flagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  flag: { backgroundColor: COLORS.amberSoft, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10 },
-  flagText: { fontSize: 12, fontWeight: '700', color: COLORS.amber },
-  catTag: { backgroundColor: COLORS.primarySoft, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 10 },
-  catText: { fontSize: 12, fontWeight: '700', color: COLORS.primary },
-  input: {
-    minHeight: 90,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: COLORS.line,
-    padding: 12,
-    fontSize: 15,
-    color: COLORS.ink,
-    textAlignVertical: 'top',
-    backgroundColor: COLORS.surface,
-  },
-  done: { backgroundColor: COLORS.sageSoft, borderRadius: 14, padding: 12, gap: 4 },
-  doneLabel: { fontSize: 13, fontWeight: '800', color: COLORS.sage },
-});
