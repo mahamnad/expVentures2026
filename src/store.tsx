@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { THEMES, ThemeKey } from './theme';
-import { triage, whatChanged, nowTime, bleedingAssess, FLOWS } from './data';
+import { triage, whatChanged, nowTime, bleedingAssess, bpAssess, FLOWS } from './data';
 import { SEED_QUEUE, FORUM_SEED, REWARDS, PEER_REPLIES, PEER_NAMES, STONES } from './content';
 import { TOPIC_POSTS, PUBLIC_QA } from './forum';
 import { computeInsights, weekOf, questsFor, levelFor, hasBPHistory } from './logic';
@@ -22,11 +22,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState('English');
   // Gentle mode: hides streaks, points, challenges and toasts for moms who find them stressful
   const [gentle, setGentle] = useState(false);
+  // Roo-bot conversation is shared by the dashboard and the Ask tab; chatTab lets other screens open a given Ask segment
+  const [botMsgs, setBotMsgs] = useState<any[]>([]);
+  const [chatTab, setChatTab] = useState('bot');
+  // Clinician demo: a separate view for showing how a care team follows patients
+  const [clinicianMode, setClinicianMode] = useState(false);
+  // Check-in, insights and Explain open as in-app overlays (more reliable than hidden routes on web)
+  const [overlay, setOverlay] = useState<null | 'checkin' | 'summary' | 'explain'>(null);
 
   // patient data (starts empty: everything is built from what the user tells us)
   const [bleeding, setBleeding] = useState<any[]>([]);
+  const [bpLog, setBpLog] = useState<any[]>([]);
   const [medLog, setMedLog] = useState<any[]>([]);
   const [checkIns, setCheckIns] = useState<any[]>([]);
+  const [moodLog, setMoodLog] = useState<any[]>([]); // quick mood taps from the dashboard: {day, mood}
   const [questLog, setQuestLog] = useState<Record<number, Record<string, boolean>>>({});
   const [badges, setBadges] = useState<string[]>([]);
   const [streak, setStreak] = useState(0);
@@ -53,8 +62,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const c = THEMES[themeKey];
   const week = weekOf(day);
   const insights = useMemo(
-    () => (user ? computeInsights({ user, day, checkIns, bleeding, medLog }) : null),
-    [user, day, checkIns, bleeding, medLog]
+    () => (user ? computeInsights({ user, day, checkIns, bleeding, medLog, moodLog }) : null),
+    [user, day, checkIns, bleeding, medLog, moodLog]
   );
 
   // ---------- toast / points / badges ----------
@@ -91,9 +100,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // ---------- auth / onboarding ----------
   const resetData = () => {
-    setBleeding([]); setMedLog([]); setCheckIns([]); setQuestLog({}); setBadges([]); badgeRef.current = [];
+    setBleeding([]); setBpLog([]); setMedLog([]); setCheckIns([]); setMoodLog([]); setQuestLog({}); setBadges([]); badgeRef.current = [];
     setStreak(0); setLastCheckInDay(null); setPoints(0); ptsRef.current = 0; setOwned([]); setRepliesSent(0); setClaimed([]);
-    setQueue(SEED_QUEUE); setLedger([]); setQuestions([]); setQaLibrary(PUBLIC_QA);
+    setQueue(SEED_QUEUE); setLedger([]); setQuestions([]); setQaLibrary(PUBLIC_QA); setBotMsgs([]);
   };
   const startSignup = () => { resetData(); setStage('onboarding'); };
   const finishOnboarding = (u: any) => {
@@ -109,7 +118,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // ---------- quests (personalized from onboarding) ----------
   const questDefs = useMemo(() => (user ? questsFor(user) : []), [user]);
   const quests: Record<string, boolean> = questLog[day] || {};
-  const isDone = (q: Record<string, boolean>) => questDefs.length > 0 && !!q.mood && questDefs.every((d) => q[d.key]);
+  const isDone = (q: Record<string, boolean>) => questDefs.length > 0 && questDefs.every((d) => q[d.key]);
   const garden = Object.values(questLog).filter(isDone).length;
   const toggleQuest = (key: string, value?: boolean) => {
     const cur = questLog[day] || {};
@@ -137,6 +146,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
     setQueue((q) => [entry, ...q]);
     return entry;
+  };
+
+  // ---------- quick mood tap (dashboard) ----------
+  const logMood = (mood: number) => {
+    setMoodLog((l) => [...l.filter((x) => x.day !== day), { day, mood, time: nowTime() }]);
   };
 
   // ---------- check-in ----------
@@ -171,6 +185,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (assess.level !== 'green') queueEntry = pushQueue(assess.level, [`Bleeding: ${entry.flow}${entry.clots !== 'none' ? ', ' + entry.clots + ' clots' : ''}`], [], {});
     return { ...assess, queueEntry };
   };
+
+  // ---------- blood pressure log ----------
+  const logBP = (e: { sys: number; dia: number; pulse?: number }) => {
+    const assess = bpAssess(e.sys, e.dia, hasBPHistory(user));
+    const entry = { id: 'bp' + Date.now(), day, time: nowTime(), ...e, level: assess.level };
+    setBpLog((l) => [...l, entry]);
+    let queueEntry = null;
+    if (assess.level !== 'green' && !(e.sys < 90 || e.dia < 60)) queueEntry = pushQueue(assess.level, [`Blood pressure ${e.sys}/${e.dia} (${assess.level === 'red' ? 'severe range' : 'high'})`], [], { bp: { sys: e.sys, dia: e.dia } });
+    gain(3);
+    return { ...assess, queueEntry };
+  };
+  const removeBP = (id: string) => setBpLog((l) => l.filter((x) => x.id !== id));
 
   // ---------- medications ----------
   const logMed = (medId: string) => setMedLog((l) => [...l, { medId, day, time: nowTime() }]);
@@ -235,9 +261,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider
       value={{
-        stage, user, day, week, c, fs, setFs, themeKey, setThemeKey, language, setLanguage, gentle, setGentle,
+        stage, user, day, week, c, fs, setFs, themeKey, setThemeKey, language, setLanguage, gentle, setGentle, botMsgs, setBotMsgs, chatTab, setChatTab, clinicianMode, setClinicianMode, overlay, openOverlay: setOverlay, closeOverlay: () => setOverlay(null),
         login, startSignup, finishOnboarding, logout, advanceDay,
-        bleeding, medLog, checkIns, quests, questDefs, questLog, isDone, claimed, claim, toggleQuest, garden, badges, addBadge, streak, lastCheckInDay, points, owned, redeem, repliesSent,
+        bleeding, moodLog, logMood, bpLog, logBP, removeBP, medLog, checkIns, quests, questDefs, questLog, isDone, claimed, claim, toggleQuest, garden, badges, addBadge, streak, lastCheckInDay, points, owned, redeem, repliesSent,
         toast, showToast,
         submitCheckIn, logBleeding, logMed, unlogMed, addMed, updateMed, removeMed, insights,
         queue, acknowledge, ledger, logLedger, ackForMe, forum, addPost, react, addReply, likeReply, questions, askQuestion, answerQuestion, qaLibrary,

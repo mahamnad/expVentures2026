@@ -1,56 +1,171 @@
-# Welcome to your Expo app 👋
+# Roo Care / expVentures
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Roo Care is an Expo and React Native postpartum recovery prototype. It includes a recovery trail, check-ins, trackers, community topics, clinician-demo screens, and optional guarded AI search.
 
-## Get started
+## Prerequisites
 
-1. Install dependencies
+- Git
+- Node.js 22 or newer
+- npm
+- One of:
+  - Expo Go on a physical Android or iOS device
+  - Android Studio or an Android emulator
+  - Xcode and the iOS Simulator on macOS
+  - A modern web browser
 
-   ```bash
-   npm install
-   ```
+This project uses Expo SDK 58 and the Expo Router.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Clone and install
 
 ```bash
-npm run reset-project
+git clone https://github.com/mahamnad/expVentures2026.git
+cd expVentures2026
+npm ci
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+If the repository directory is named differently on your machine, use that directory name instead.
 
-### Other setup steps
+## Run the app
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Start the Expo development server:
 
-## Learn more
+```bash
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Then choose one of the options shown in the terminal:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- Press `a` for Android.
+- Press `i` for iOS, if using macOS.
+- Press `w` for web.
+- Scan the QR code with Expo Go on a physical device.
 
-## Join the community
+To clear cached Expo development state:
 
-Join our community of developers creating universal apps.
+```bash
+npx expo start --clear
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Start from a specific platform
+
+```bash
+npm run android
+npm run ios
+npm run web
+```
+
+## Optional local AI server
+
+The app works without AI because it falls back to local search. To enable the guarded AI summary feature:
+
+1. Copy `server/.env.example` to `server/.env`.
+2. Add your Anthropic API key to `server/.env`.
+3. Start the server:
+
+   ```bash
+   npm run ai-server
+   ```
+
+4. Create a root `.env` file containing the server URL:
+
+   ```text
+   EXPO_PUBLIC_AI_URL=http://YOUR-COMPUTER-IP:8787
+   ```
+
+5. Restart Expo:
+
+   ```bash
+   npx expo start --clear
+   ```
+
+Do not put the Anthropic API key in a root `.env` file or any variable beginning with `EXPO_PUBLIC_`. See [AI_SETUP.md](./AI_SETUP.md) for the complete setup and troubleshooting steps.
+
+## Available npm scripts
+
+```bash
+npm run start       # Start Expo
+npm run android     # Start on Android
+npm run ios         # Start on iOS
+npm run web         # Start in a browser
+npm run lint        # Run Expo ESLint
+npm run ai-server   # Start the local AI API
+npm run ai-test     # Run the AI safety tests
+```
+
+## Validation
+
+Run the AI safety tests:
+
+```bash
+npm run ai-test
+```
+
+Run the linter:
+
+```bash
+npm run lint
+```
+
+Run the TypeScript checker:
+
+```bash
+npx tsc --noEmit
+```
+
+## Project structure
+
+- `src/app/` - Expo Router screens
+- `src/components/` - shared UI and feature components
+- `src/data.ts` - symptom, mood, flow and blood-pressure data
+- `src/content.ts` - trail, forum, clinician and reward content
+- `src/store.tsx` - local app state and prototype data
+- `src/ai.ts` - Expo app's AI/local-search client
+- `src/aiCore.mjs` - shared rule, search and answer checks
+- `src/kb.json` - approved source passages used by search
+- `server/` - local Node.js API for Claude summaries
+- `assets/` - app icons, splash assets and stickers
+
+## Environment files
+
+Never commit real environment values or credentials.
+
+- `.env` - optional Expo client URL
+- `server/.env` - private Anthropic API key and server limits
+- `.env.example` - safe template for Expo values
+- `server/.env.example` - safe template for server values
+
+Both real environment files are ignored by Git.
+
+## Safety and privacy
+
+This repository is a prototype. It does not provide a diagnosis and must not be treated as a substitute for a clinician.
+
+- Demo patient records are fictional.
+- The prototype's login flow is not a real authentication system.
+- Do not enter real patient or health information while testing or sharing the app.
+- Keep all secrets in `server/.env`.
+- Review all health content with clinicians before real use.
+
+## Troubleshooting
+
+### Expo cannot resolve a package
+
+Run:
+
+```bash
+npm ci
+npx expo start --clear
+```
+
+### The app cannot reach the AI server
+
+- Confirm `npm run ai-server` is running.
+- Confirm the phone or emulator and server computer are on the same network.
+- Use the computer's LAN IP, not `localhost`, for a physical phone.
+- Update `EXPO_PUBLIC_AI_URL` in `.env`.
+- Restart Expo with `npx expo start --clear`.
+- Allow Node.js through the computer firewall if needed.
+
+### Expo Go says a package needs a native build
+
+Use a development build for libraries that need native code. This project currently uses Expo SDK 58. Native folders should be generated through Expo configuration and prebuild, not edited manually.

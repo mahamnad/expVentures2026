@@ -1,6 +1,5 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useApp } from '../store';
 import { THEMES } from '../theme';
 import { LANGUAGES } from '../data';
@@ -9,15 +8,14 @@ import { Card, H, P, Small, Btn, Chip, Screen } from '../components/UI';
 
 export default function More() {
   const app = useApp();
-  const { c, user, points, owned, redeem, themeKey, setThemeKey, fs, setFs, language, setLanguage, gentle, setGentle, day, advanceDay, logout } = app;
-  const router = useRouter();
+  const { user, points, owned, redeem, themeKey, setThemeKey, fs, setFs, language, setLanguage, gentle, setGentle, day, advanceDay, logout, setClinicianMode } = app;
   return (
     <Screen title="More" sub={`${user.name} · day ${day} · ${user.region || 'Ontario'}`}>
       <Card>
         <H>🔎 Tools</H>
-        <Btn kind="ghost" label="📊 Look-back insights & visit summary" onPress={() => router.push('/summary' as any)} />
-        <Btn kind="ghost" label="💬 Explain it to me (plain language, audio)" onPress={() => router.push('/explain' as any)} />
-        <Btn kind="ghost" label="👩‍⚕️ Care team view (clinician dashboard demo)" onPress={() => router.push('/clinician' as any)} />
+        <Btn kind="ghost" label="📊 Look-back insights & visit summary" onPress={() => app.openOverlay('summary')} />
+        <Btn kind="ghost" label="💬 Explain it to me (plain language, audio)" onPress={() => app.openOverlay('explain')} />
+        <Btn kind="ghost" label="👩‍⚕️ Care team view (clinician dashboard demo)" onPress={() => setClinicianMode(true)} />
       </Card>
 
       <Card>

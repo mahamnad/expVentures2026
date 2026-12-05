@@ -43,7 +43,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "ai-server": "node --env-file-if-exists=server/.env server/index.mjs",
+    "ai-test": "node --test server/handler.test.mjs"
   },
   "private": true
 }

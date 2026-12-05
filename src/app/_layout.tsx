@@ -5,13 +5,18 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { AppProvider, useApp } from '../store';
 import { Login, Onboarding } from '../components/Auth';
+import CheckIn from './checkin';
+import Summary from './summary';
+import Explain from './explain';
+import { ClinicianView } from '../components/ClinicianView';
 import { Roo } from '../components/Roo';
 import { useFonts, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold } from '@expo-google-fonts/nunito';
 
 const icon = (name: any) => ({ color, focused }: any) => <Ionicons name={focused ? name : `${name}-outline`} size={24} color={color} />;
 
 function Gate() {
-  const { stage, c, toast, fs } = useApp();
+  const { stage, c, toast, fs, clinicianMode, setClinicianMode, overlay } = useApp();
+  if (clinicianMode) return <View style={{ flex: 1, backgroundColor: c.bg }}><ClinicianView onExit={() => setClinicianMode(false)} /></View>;
   if (stage === 'login') return <Login />;
   if (stage === 'onboarding') return <Onboarding />;
   return (
@@ -36,6 +41,13 @@ function Gate() {
       <Tabs.Screen name="clinician" options={{ href: null }} />
       <Tabs.Screen name="summary" options={{ href: null }} />
     </Tabs>
+    {overlay && (
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.bg }}>
+        {overlay === 'checkin' && <CheckIn />}
+        {overlay === 'summary' && <Summary />}
+        {overlay === 'explain' && <Explain />}
+      </View>
+    )}
     {toast && (
       <View pointerEvents="none" style={{ position: 'absolute', top: 54, left: 16, right: 16, backgroundColor: c.primary, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', elevation: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8 }}>
         <Text style={{ fontSize: 30, marginRight: 10 }}>{toast.emoji}</Text>

@@ -1,0 +1,142 @@
+{
+ "version": "2026-11-29",
+ "reviewed": false,
+ "note": "Passages paraphrase the named sources. A clinician must review them, and every URL must be re-checked, before any real use.",
+ "entries": [
+  {
+   "id": "warning-signs-cdc",
+   "topic": "warning signs",
+   "title": "Urgent maternal warning signs",
+   "source": "CDC: Hear Her",
+   "url": "https://www.cdc.gov/hearher/maternal-warning-signs/index.html",
+   "keywords": "warning signs urgent emergency danger serious symptoms hear her headache dizziness fainting vision fever swelling breathing chest pain heartbeat nausea vomiting belly pain bleeding discharge leg pain tiredness harm er emergency room hospital go urgent care ambulance",
+   "text": "The CDC lists these urgent maternal warning signs, which can happen during pregnancy and up to a year after delivery: a headache that won't go away or gets worse over time; dizziness or fainting; changes in your vision; a fever of 100.4°F or higher; extreme swelling of your hands or face; thoughts about harming yourself or your baby; trouble breathing; chest pain or a fast-beating heart; severe nausea and throwing up; severe belly pain that doesn't go away; vaginal bleeding or discharge after pregnancy; severe swelling, redness or pain in a leg or arm; and overwhelming tiredness. These can point to a life-threatening condition, so seek medical care right away. The list is not complete: contact a health care provider if something seems wrong."
+  },
+  {
+   "id": "when-911-phac",
+   "topic": "warning signs",
+   "title": "When to call 911 and when to contact your provider",
+   "source": "Public Health Agency of Canada: Postpartum health guide",
+   "url": "https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html",
+   "keywords": "911 emergency call provider contact when seizure fainting shortness breath chest pain coughing blood swelling blurry vision severe headache calf groin pain dizziness vomiting er emergency room hospital go urgent care ambulance",
+   "text": "The Public Health Agency of Canada says to call 911 for shortness of breath, chest pain, coughing up blood, a seizure, fainting, or thoughts of harming yourself or your baby. It says to contact your health care provider for swelling in the hands, feet or face, blurry vision, a severe headache, calf or groin pain, chest or back pain, dizziness, or vomiting that prevents you from keeping fluids down."
+  },
+  {
+   "id": "bleeding-phac",
+   "topic": "bleeding",
+   "title": "Bleeding after birth",
+   "source": "Public Health Agency of Canada: Postpartum health guide",
+   "url": "https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html",
+   "keywords": "bleeding lochia discharge period pads clots heavy soaking blood flow normal tampon how long",
+   "text": "Vaginal bleeding and discharge can last up to 6 weeks after either type of birth. The flow is heaviest at first, then lightens and changes colour. Use pads, not tampons or menstrual cups, and do not rinse inside the vagina. Contact your provider for heavy bleeding (soaking one pad an hour, twice in a row), clots larger than a plum or an egg, foul-smelling discharge, ongoing stomach pain, or a fever."
+  },
+  {
+   "id": "csection-phac",
+   "topic": "recovery",
+   "title": "Recovery after a C-section",
+   "source": "Public Health Agency of Canada: Postpartum health guide",
+   "url": "https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html",
+   "keywords": "c-section csection caesarean cesarean incision surgery stitches healing lifting bath cough recovery scar",
+   "text": "After a C-section it can take up to 6 weeks for the body to heal. Expect tiredness, incision and lower belly pain, and difficulty moving. The guide suggests lifting nothing heavier than your baby for 6 weeks, supporting the incision when you cough or sneeze, avoiding high-impact exercise, and waiting to take a full bath until the incision has healed. Seek care for signs of infection at the incision, a fever, or calf, groin or leg pain or swelling."
+  },
+  {
+   "id": "baby-blues-phac",
+   "topic": "mood",
+   "title": "Baby blues",
+   "source": "Public Health Agency of Canada: Your feelings after your baby is born",
+   "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/your-feelings-after-baby-born-nobodys-perfect.html",
+   "keywords": "baby blues mood sad teary crying overwhelmed restless tense hormones emotions feelings normal",
+   "text": "Most new mothers have the baby blues. Mothers may feel restless and tense, sad and teary, or overwhelmed. The baby blues should pass within a few weeks after having your baby, and they pass more easily if you take care of yourself: eat well, sleep as much as possible, go easy on yourself, ask for help, and seek advice from a health care provider."
+  },
+  {
+   "id": "ppd-phac",
+   "topic": "mood",
+   "title": "Postpartum depression and when to get help",
+   "source": "Public Health Agency of Canada: Your feelings after your baby is born",
+   "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/your-feelings-after-baby-born-nobodys-perfect.html",
+   "keywords": "postpartum depression ppd anxiety depressed hopeless feelings last help support treatment counselling medication when contact",
+   "text": "Sometimes the baby blues do not go away and the feelings become more serious. This can be postpartum depression. Contact a health care provider if the feelings don't go away within a few weeks after the birth, if you have been depressed in the past, or if your symptoms started during pregnancy. Support options include reaching out to your partner, friends and family, counselling, and medication if your health care provider thinks it is right for you. Postpartum depression is real, help is available, and you can get better."
+  },
+  {
+   "id": "psychosis-phac",
+   "topic": "mood",
+   "title": "Postpartum psychosis",
+   "source": "Public Health Agency of Canada: Postpartum health guide",
+   "url": "https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html",
+   "keywords": "psychosis hallucinations delusions confused severe mood rare emergency seeing hearing things",
+   "text": "Postpartum psychosis is rare but serious and usually starts within the first two weeks. Symptoms include hallucinations, false beliefs and severe mood changes. The guide says the person should not be left alone with the baby and should go to the emergency department at the hospital right away."
+  },
+  {
+   "id": "checkup-phac",
+   "topic": "checkups",
+   "title": "Postpartum checkup timing (Canada)",
+   "source": "Public Health Agency of Canada: Postpartum health guide",
+   "url": "https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html",
+   "keywords": "checkup check-up appointment visit follow-up follow up doctor midwife when schedule weeks",
+   "text": "The Public Health Agency of Canada says to see your health care provider 2 to 6 weeks after you give birth to make sure your body is recovering. Midwives visit in the week after delivery and continue regular visits for six weeks."
+  },
+  {
+   "id": "checkup-acog",
+   "topic": "checkups",
+   "title": "Postpartum care is a process, not one visit",
+   "source": "ACOG: Optimizing Postpartum Care",
+   "url": "https://www.acog.org/clinical/clinical-guidance/committee-opinion/articles/2018/05/optimizing-postpartum-care",
+   "keywords": "checkup check-up appointment visit follow-up acog 12 weeks 3 weeks comprehensive postpartum care fourth trimester",
+   "text": "ACOG recommends contact with your provider within 3 weeks of birth, ongoing care tailored to each mother, and a comprehensive postpartum visit no later than 12 weeks after birth. The fourth trimester runs through at least 12 weeks and covers sleep, mood, pelvic floor, sex and contraception, and long-term health."
+  },
+  {
+   "id": "checkup-who",
+   "topic": "checkups",
+   "title": "WHO schedule for postnatal check-ups",
+   "source": "World Health Organization",
+   "url": "https://www.who.int/publications/i/item/9789240045989",
+   "keywords": "checkup check-up postnatal who world health organization schedule visit 48 72 hours 6 weeks days",
+   "text": "The World Health Organization recommends routine postnatal check-ups around 48 to 72 hours, 7 to 14 days, and 6 weeks after birth."
+  },
+  {
+   "id": "sleep-phac",
+   "topic": "sleep",
+   "title": "Sleep after birth",
+   "source": "Public Health Agency of Canada: Postpartum health guide",
+   "url": "https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html",
+   "keywords": "sleep tired tiredness exhausted fatigue nap rest night shifts driving insomnia",
+   "text": "Newborns wake often and sleep in short stretches, so in the early weeks and months you can expect 2 to 4 hours of sleep at a time. Strategies include napping when the baby naps, sharing night duties, limiting visitors, and asking for help with chores. Sleep loss can affect safe driving and raise the risk of postpartum depression."
+  },
+  {
+   "id": "breast-phac",
+   "topic": "feeding",
+   "title": "Breast changes and when to contact a provider",
+   "source": "Public Health Agency of Canada: Postpartum health guide",
+   "url": "https://www.canada.ca/en/public-health/services/child-infant-health/postpartum-health-guide.html",
+   "keywords": "breast breastfeeding mastitis engorgement sore red hot painful swollen lump hard milk infection feeding nursing",
+   "text": "Breasts can become engorged as milk comes in. The guide says to contact a provider for swollen, red, hot, painful breasts that last more than 48 hours, or for a sore, hard, red, painful area on the breast. The Public Health Agency of Canada estimates about 1 in 10 breastfeeding mothers get mastitis, a painful breast infection, and a fever with a hard red breast should be checked."
+  },
+  {
+   "id": "gdm-phac",
+   "topic": "long-term health",
+   "title": "Follow-up after gestational diabetes",
+   "source": "Public Health Agency of Canada: Postpartum health in Canada",
+   "url": "https://www.canada.ca/en/public-health/services/publications/healthy-living/infographic-postpartum-health-canada.html",
+   "keywords": "gestational diabetes sugar glucose type 2 diabetes testing follow-up long-term",
+   "text": "Of women who had gestational diabetes, 16% to 30% go on to develop type 2 diabetes within 5 to 10 years, so follow-up testing matters."
+  },
+  {
+   "id": "crisis-988",
+   "topic": "crisis",
+   "title": "9-8-8 Suicide Crisis Helpline",
+   "source": "988.ca",
+   "url": "https://988.ca",
+   "keywords": "988 crisis suicide suicidal hotline helpline harm myself self-harm support line talk",
+   "text": "In Canada, call or text 9-8-8 any time, day or night, to reach the Suicide Crisis Helpline. The Public Health Agency of Canada also lists the Canada Suicide Prevention Service at 1-833-456-4566 (24/7) or text 45645. Call 911 if your life or someone else's life is in danger."
+  },
+  {
+   "id": "health811",
+   "topic": "advice line",
+   "title": "Health811 nurse advice line",
+   "source": "Health811 (Ontario)",
+   "url": "https://health811.ontario.ca",
+   "keywords": "811 health811 nurse advice line phone call help ontario talk to a nurse non-emergency",
+   "text": "In Ontario, Health811 lets you call 811 to speak with a registered nurse for free, confidential health advice. It is for non-emergency questions. Call 911 for an emergency."
+  }
+ ]
+}

@@ -107,12 +107,12 @@ export function Input(props: any) {
 
 // Page wrapper: safe area + scroll + title. `backTo` adds a back link for pages hidden from the tab bar.
 export function Screen({ title, sub, children, backTo, scroll = true }: any) {
-  const { c, fs } = useApp();
+  const { c, fs, overlay, closeOverlay } = useApp();
   const router = useRouter();
   const body = (
     <>
       {backTo && (
-        <Text onPress={() => router.navigate(backTo as any)} style={{ color: c.primary, fontSize: 15 * fs, marginBottom: 8, fontWeight: '600' }}>
+        <Text onPress={() => { if (overlay) closeOverlay(); else router.navigate(backTo as any); }} style={{ color: c.primary, fontSize: 15 * fs, marginBottom: 8, fontWeight: '600' }}>
           ← Back
         </Text>
       )}
