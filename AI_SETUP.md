@@ -97,7 +97,7 @@ hostname -I
 Use a LAN address such as:
 
 ```text
-http://192.168.1.20:8787
+http://000.000.0.00:8787
 ```
 
 Do not use `localhost` for a physical phone.
