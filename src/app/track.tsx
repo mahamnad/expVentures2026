@@ -2,9 +2,8 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { fmtTime, parseTime, scheduleReminders, cancelReminders, type Reminder } from '../reminders';
 import { Text } from '../components/Emo';
-import { useRouter } from 'expo-router';
 import { useApp } from '../store';
-import { FLOWS, CLOTS, BLEED_COLORS, bleedingStageNote, MOODS, label } from '../data';
+import { FLOWS, CLOTS, BLEED_COLORS, bleedingStageNote, MOODS, MOOD_LABELS, label } from '../data';
 import { MED_CATALOG } from '../content';
 import { medStatus, adherence, medWhy } from '../logic';
 import { levelStyle } from '../theme';
@@ -216,19 +215,108 @@ function MedsTab() {
   );
 }
 
+function BPTab() {
+  const { c, day, bpLog, logBP, removeBP, user } = useApp();
+  const [sys, setSys] = useState('');
+  const [dia, setDia] = useState('');
+  const [pulse, setPulse] = useState('');
+  const [res, setRes] = useState<any>(null);
+  const [showRed, setShowRed] = useState(false);
+  const s = parseInt(sys, 10), d = parseInt(dia, 10);
+  const valid = s >= 60 && s <= 260 && d >= 30 && d <= 160 && s > d;
+  const recent = bpLog.slice(-10);
+  const maxS = Math.max(180, ...recent.map((r: any) => r.sys));
+  const minS = 80;
+  const save = () => {
+    const r = logBP({ sys: s, dia: d, pulse: pulse ? parseInt(pulse, 10) : undefined });
+    setRes(r); setSys(''); setDia(''); setPulse('');
+    if (r.level === 'red') setShowRed(true);
+  };
+  const handoff = `Hello, I gave birth ${day} days ago (${user.birthLabel}). My blood pressure reading was ${bpLog[bpLog.length - 1]?.sys}/${bpLog[bpLog.length - 1]?.dia}. ${user.pregnancyIssues?.length ? 'My history: ' + user.pregnancyIssues.join(', ') + '.' : ''}`;
+  const lastToday = bpLog.filter((x: any) => x.day === day).length;
+  return (
+    <>
+      <Card>
+        <H>❤️ Blood pressure log</H>
+        <P>Blood pressure can rise in the first weeks after birth, even if it was fine in hospital. Logging it helps you and your care team see the pattern.</P>
+        <Small style={{ marginTop: 6 }}>Sit quietly for 5 minutes, feet flat, arm resting at heart height. Two readings a day is a good habit if you have had high blood pressure.</Small>
+      </Card>
+      <Card>
+        <H>Log a reading (day {day}){lastToday ? ` · ${lastToday} today` : ''}</H>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <View style={{ flex: 1 }}><Small>Top number</Small><Input value={sys} onChangeText={setSys} placeholder="120" keyboardType="number-pad" /></View>
+          <View style={{ flex: 1 }}><Small>Bottom number</Small><Input value={dia} onChangeText={setDia} placeholder="80" keyboardType="number-pad" /></View>
+          <View style={{ flex: 1 }}><Small>Pulse (optional)</Small><Input value={pulse} onChangeText={setPulse} placeholder="72" keyboardType="number-pad" /></View>
+        </View>
+        {sys !== '' && dia !== '' && !valid && <Small style={{ color: c.red }}>Please check the numbers. The top number should be higher than the bottom number.</Small>}
+        <Btn label="Save reading" onPress={save} disabled={!valid} />
+      </Card>
+      {res && (() => {
+        const L = levelStyle(c, res.level);
+        return (
+          <Card style={{ backgroundColor: L.bg, borderColor: L.fg }}>
+            <H style={{ color: L.fg }}>{L.mark} {L.label}</H>
+            <P>{res.text}</P>
+            {res.queueEntry && <Small style={{ marginTop: 6 }}>Sent to your care team queue.</Small>}
+          </Card>
+        );
+      })()}
+      {recent.length > 0 && (
+        <Card>
+          <H>Your last {recent.length} readings</H>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 110, marginTop: 8 }}>
+            {recent.map((r: any) => {
+              const L = levelStyle(c, r.level);
+              const h = Math.max(8, ((r.sys - minS) / (maxS - minS)) * 100);
+              return (
+                <View key={r.id} style={{ flex: 1, alignItems: 'center' }}>
+                  <View style={{ width: 14, height: h, borderRadius: 7, backgroundColor: r.level === 'green' ? c.primary : L.fg }} />
+                </View>
+              );
+            })}
+          </View>
+          <Small style={{ marginTop: 4 }}>Bars show the top number. Green is typical; amber or red means high or low.</Small>
+          {[...recent].reverse().map((r: any) => {
+            const L = levelStyle(c, r.level);
+            return (
+              <View key={r.id} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 6, borderTopWidth: 1, borderTopColor: c.border, marginTop: 6 }}>
+                <View>
+                  <P style={{ fontFamily: 'Nunito_800ExtraBold' }}>{r.sys}/{r.dia}{r.pulse ? ` · pulse ${r.pulse}` : ''}</P>
+                  <Small>Day {r.day} · {r.time} · <Text style={{ color: L.fg }}>{L.label}</Text></Small>
+                </View>
+                <Chip label="Delete" onPress={() => removeBP(r.id)} />
+              </View>
+            );
+          })}
+        </Card>
+      )}
+      <Small>This log is not a diagnosis. Severe headache, vision changes, chest pain or trouble breathing are 911, whatever the numbers say.</Small>
+      <Emergency visible={showRed} onClose={() => setShowRed(false)} handoff={handoff} />
+    </>
+  );
+}
+
 function MoodTab() {
-  const { c, checkIns } = useApp();
-  const router = useRouter();
+  const { c, checkIns, moodLog, openOverlay } = useApp();
   const list = [...checkIns].reverse().slice(0, 8);
+  // quick mood taps from the dashboard (days without a full check-in)
+  const quick = [...moodLog].filter((m: any) => !checkIns.some((x: any) => x.day === m.day)).reverse().slice(0, 8);
   return (
     <>
       <Card>
         <H>📝 Mood & sickness log</H>
         <P>Track your mood and any symptoms or sickness (cold, fever, nausea). Every daily check-in keeps your streak going.</P>
-        <Btn label="Open today's check-in" onPress={() => router.push('/checkin' as any)} />
+        <Btn label="Open today's check-in" onPress={() => openOverlay('checkin')} />
       </Card>
-      <H>Recent check-ins</H>
-      {list.length === 0 && <P>No check-ins yet.</P>}
+      <H>Recent moods</H>
+      {list.length === 0 && quick.length === 0 && <P>No moods logged yet. Tap a face on the Trail screen or do a check-in.</P>}
+      {quick.map((m: any) => (
+        <Card key={'q' + m.day}>
+          <P style={{ fontWeight: '700' }}>Day {m.day} · {MOODS[m.mood - 1]} · {MOOD_LABELS[m.mood - 1]}</P>
+          <Small>Quick mood tap at {m.time}</Small>
+        </Card>
+      ))}
+      {list.length > 0 && <H>Recent check-ins</H>}
       {list.map((ci: any) => {
         const L = levelStyle(c, ci.level);
         return (
@@ -244,14 +332,15 @@ function MoodTab() {
 
 export default function Track() {
   const [tab, setTab] = useState('bleed');
-  const router = useRouter();
+  const { openOverlay } = useApp();
   return (
     <Screen title="Trackers" sub="Everything you log builds your personal health picture.">
-      <Seg value={tab} onChange={setTab} options={[{ k: 'bleed', t: '🩸 Bleeding' }, { k: 'meds', t: '💊 Meds' }, { k: 'mood', t: '😊 Mood' }]} />
+      <Seg value={tab} onChange={setTab} options={[{ k: 'bleed', t: '🩸 Bleeding' }, { k: 'bp', t: '❤️ BP' }, { k: 'meds', t: '💊 Meds' }, { k: 'mood', t: '😊 Mood' }]} />
       {tab === 'bleed' && <BleedingTab />}
+      {tab === 'bp' && <BPTab />}
       {tab === 'meds' && <MedsTab />}
       {tab === 'mood' && <MoodTab />}
-      <Btn kind="ghost" label="📊 See my look-back insights" onPress={() => router.push('/summary' as any)} />
+      <Btn kind="ghost" label="📊 See my look-back insights" onPress={() => openOverlay('summary')} />
     </Screen>
   );
 }

@@ -1,5 +1,5 @@
 // Rule-based personalization, insights and care-bot. (In production: LLM + clinician-approved guardrails.)
-import { MOODS, label, bleedingStageNote } from './data';
+import { bleedingStageNote } from './data';
 import { STONES } from './content';
 
 export const weekOf = (day: number) => (day >= 42 ? 7 : Math.min(6, Math.floor(day / 7) + 1));
@@ -43,12 +43,13 @@ export const medWhy = (cat: string) => MED_WHY[cat] || 'Tell your provider about
 
 // ---------- Insights ("look-back" statistics + what the doctor should know) ----------
 export function computeInsights(ctx: any) {
-  const { user, day, checkIns, bleeding, medLog } = ctx;
+  const { user, day, checkIns, bleeding, medLog, moodLog = [] } = ctx;
   const items: { level: 'red' | 'yellow' | 'green'; title: string; text: string; forDoctor?: string }[] = [];
 
-  const recentCI = checkIns.filter((c: any) => c.day > day - 7);
-  const moods = checkIns.filter((c: any) => c.mood != null).map((c: any) => ({ day: c.day, mood: c.mood }));
-  const lowDays = recentCI.filter((c: any) => c.mood != null && c.mood <= 2).length;
+  const moodByDay: Record<number, number> = {};
+  moodLog.forEach((m: any) => { moodByDay[m.day] = m.mood; });
+  checkIns.filter((c: any) => c.mood != null).forEach((c: any) => { moodByDay[c.day] = c.mood; });
+  const moods = Object.entries(moodByDay).map(([d, mood]) => ({ day: Number(d), mood })).sort((a, b) => a.day - b.day);
   const avgMood = moods.length ? moods.reduce((a: number, b: any) => a + b.mood, 0) / moods.length : null;
 
   const bleedSorted = [...bleeding].sort((a: any, b: any) => a.day - b.day);
@@ -61,8 +62,6 @@ export function computeInsights(ctx: any) {
 
   const missedMeds = (ctx.user.meds || []).map((m: any) => ({ m, s: medStatus(m, medLog, day) })).filter((x: any) => x.s.missed >= 2);
   const ironMissed = missedMeds.find((x: any) => x.m.cat === 'iron');
-  const mentalMissed = missedMeds.find((x: any) => x.m.cat === 'mental');
-
   const lastBP = [...checkIns].reverse().find((c: any) => c.bp)?.bp;
   const lastBPDay = [...checkIns].reverse().find((c: any) => c.bp)?.day;
 
@@ -107,12 +106,12 @@ export function computeInsights(ctx: any) {
   const symptomCounts: Record<string, number> = {};
   checkIns.forEach((c: any) => c.symptoms.forEach((s: string) => (symptomCounts[s] = (symptomCounts[s] || 0) + 1)));
 
-  return { items, moods: moods.slice(-10), avgMood, heavyStreak, symptomCounts, lowDays, bleedSorted };
+  return { items, moods: moods.slice(-10), avgMood, heavyStreak, symptomCounts, bleedSorted };
 }
 
 // ---------- Personalized messages for the home screen ----------
 export function personalMessages(ctx: any) {
-  const { user, day, week, checkIns, medLog } = ctx;
+  const { user, day, medLog } = ctx;
   const out: { emoji: string; title: string; text: string }[] = [];
   const dayLabel = day <= 1 ? 'the first day' : `day ${day}`;
 

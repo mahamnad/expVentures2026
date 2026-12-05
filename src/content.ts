@@ -1,4 +1,6 @@
 // Content: trail stones, credible-source facts, demo patients, forum seeds, clinicians.
+import { DEMO_QUEUE } from './clinicianDemo';
+
 export const STONES = [
   {
     week: 1, name: 'Rest & Heal', emoji: '🌱', badge: 'First Sprout', stage: 'Early recovery (days 1–7)',
@@ -79,8 +81,7 @@ export const MENTAL = ['Depression', 'Anxiety', 'Postpartum depression (before)'
 export const GOALS = ['Breastfeeding', 'Nutrition', 'Mental health', 'A support system', 'Understanding my discharge instructions', 'Tracking bleeding / periods', 'Managing medications', 'Sleep'];
 export const STITCHES = ['No stitches', 'Perineal (vaginal tear / episiotomy)', 'C-section incision', 'Not sure'];
 
-// Flagged reports only come from the person using the app (no fictional patients).
-export const SEED_QUEUE: any[] = [];
+export const SEED_QUEUE: any[] = DEMO_QUEUE;
 
 export const FORUM_SEED: any[] = [
   { id: 'p1', board: 'moms', author: '🌻 Quiet Sunflower', tag: 'Feelings', text: "Week 3 and I cried in the shower again. Everyone says I should be so happy. Does anyone else feel this way?", reactions: { '❤️': 14, '🤗': 22, '💪': 6 }, replies: [

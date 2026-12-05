@@ -12,7 +12,7 @@ import { Card, H, P, Small, Btn, Chip, Screen } from '../components/UI';
 
 export default function Home() {
   const app = useApp();
-  const { c, gentle, user, day, week, quests, questDefs, questLog, isDone, claimed, claim, repliesSent, toggleQuest, garden, badges, addBadge, streak, points, ackForMe, checkIns, lastCheckInDay, owned } = app;
+  const { c, gentle, user, day, week, quests, questDefs, questLog, isDone, claimed, claim, repliesSent, toggleQuest, garden, badges, streak, points, ackForMe, checkIns, lastCheckInDay, owned, moodLog, logMood, openOverlay } = app;
   const router = useRouter();
   const [preview, setPreview] = useState<any>(null);
   const stone = STONES[week - 1];
@@ -34,10 +34,24 @@ export default function Home() {
     { id: 'kind', emoji: '🤝', text: 'Reply kindly to a mom in Community', have: Math.min(repliesSent, 1), need: 1, pts: 10 },
   ];
   const checkedToday = lastCheckInDay === day;
+  // Personalised welcome line (rule-based, no AI, no mood judgement)
+  const who = user.babyName ? `You and ${user.babyName}` : 'You';
+  const greetOptions = [
+    `${who} are doing great. Today is day ${day} of your trail.`,
+    `Day ${day}, and you are still showing up. That counts. ${stone ? `You are on Stone ${week}: ${stone.name}.` : ''}`,
+    streak > 1 ? `${streak} days in a row. ${who} are doing great.` : `${who} are doing great. Take it one small step at a time.`,
+    checkedToday ? `Thanks for checking in today. ${who} are doing great.` : `A quick check-in today helps us support you. ${who} are doing great.`,
+    `Questions about recovery? Ask Roo-bot in the Ask tab, it searches trusted sources.`,
+  ];
+  const greeting = greetOptions[day % greetOptions.length].replace(/\s+/g, ' ').trim();
   const last7 = Array.from({ length: 7 }, (_, i) => day - 6 + i);
+  const moodByDay: Record<number, number> = {};
+  moodLog.forEach((m: any) => { moodByDay[m.day] = m.mood; });
+  checkIns.filter((x: any) => x.mood != null).forEach((x: any) => { moodByDay[x.day] = x.mood; });
+  const todayMood = moodByDay[day] ?? null;
 
   return (
-    <Screen title={`Hi ${user.name} 👋`} sub={user.babyName ? `You and ${user.babyName} are doing great.` : 'You are doing something incredibly hard. You are doing great.'}>
+    <Screen title={`Hi ${user.name} 👋`} sub={greeting}>
       {/* Quick tiles */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 14 }}>
         {[
@@ -46,7 +60,7 @@ export default function Home() {
           { e: '💬', t: 'Ask', bg: c.primarySoft, go: '/chat' },
           { e: '🫂', t: 'Community', bg: c.redSoft, go: '/community' },
         ].map((x) => (
-          <Pressable key={x.t} onPress={() => router.push(x.go as any)} style={{ width: '23%', alignItems: 'center' }}>
+          <Pressable key={x.t} onPress={() => (x.go === '/checkin' ? openOverlay('checkin') : router.navigate(x.go as any))} style={{ width: '23%', alignItems: 'center' }}>
             <View style={{ width: '100%', aspectRatio: 1, borderRadius: 22, backgroundColor: x.bg, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: 28 }}>{x.e}</Text>
             </View>
@@ -78,20 +92,38 @@ export default function Home() {
         <View style={{ height: 36 }} />
       </Card>
 
-      {/* Daily mood check-in */}
-      {!checkedToday && (
-        <Card>
-          <H>How are you feeling today?</H>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            {MOODS.map((m, i) => (
-              <Pressable key={i} onPress={() => router.push('/checkin' as any)} style={{ alignItems: 'center', width: 62 }}>
-                <Text style={{ fontSize: 30 }}>{m}</Text>
-                <Small style={{ marginTop: 4 }}>{MOOD_LABELS[i]}</Small>
+      {/* Daily mood: tap a face to log it (stays on this screen), see the last 7 days */}
+      <Card>
+        <H>How are you feeling today?</H>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {MOODS.map((m, i) => {
+            const picked = todayMood === i + 1;
+            return (
+              <Pressable key={i} onPress={() => logMood(i + 1)} style={{ alignItems: 'center', width: 62, opacity: todayMood == null || picked ? 1 : 0.45 }}>
+                <View style={{ borderRadius: 30, borderWidth: 2, borderColor: picked ? c.primary : 'transparent', padding: 2 }}>
+                  <Text style={{ fontSize: 30 }}>{m}</Text>
+                </View>
+                <Small style={{ marginTop: 4, fontFamily: picked ? 'Nunito_800ExtraBold' : undefined }}>{MOOD_LABELS[i]}</Small>
               </Pressable>
-            ))}
-          </View>
-        </Card>
-      )}
+            );
+          })}
+        </View>
+        {todayMood != null && <Small style={{ marginTop: 8 }}>Logged for today: {MOOD_LABELS[todayMood - 1]}. Tap another face to change it.</Small>}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
+          {last7.map((d) => {
+            const mm = moodByDay[d];
+            return (
+              <View key={d} style={{ alignItems: 'center', width: 40 }}>
+                <View style={{ height: 30, justifyContent: 'center' }}>
+                  {mm != null ? <Text style={{ fontSize: 20 }}>{MOODS[mm - 1]}</Text> : <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c.primarySoft }} />}
+                </View>
+                <Small>{d === day ? 'Today' : `D${d}`}</Small>
+              </View>
+            );
+          })}
+        </View>
+        {!checkedToday && <Btn kind="ghost" label="📝 Do a full check-in" onPress={() => openOverlay('checkin')} />}
+      </Card>
 
       {ackForMe && (
         <Card style={{ backgroundColor: c.greenSoft, borderColor: c.green }}>
@@ -104,7 +136,7 @@ export default function Home() {
         <Card>
           <H>🌿 Today</H>
           {!checkedToday
-            ? <Btn label="📝 Check in when you're ready" onPress={() => router.push('/checkin' as any)} />
+            ? <Btn label="📝 Check in when you're ready" onPress={() => openOverlay('checkin')} />
             : <P style={{ color: c.green }}>✔ You checked in today. Thank you for looking after yourself.</P>}
         </Card>
       )}
@@ -129,7 +161,7 @@ export default function Home() {
           })}
         </View>
         {!checkedToday ? (
-          <Btn label="📝 Do today's check-in (+10 pts)" onPress={() => router.push('/checkin' as any)} />
+          <Btn label="📝 Do today's check-in (+10 pts)" onPress={() => openOverlay('checkin')} />
         ) : (
           <P style={{ color: c.green }}>✔ Checked in today. Come back tomorrow to keep your streak. 7 days in a row = +20 bonus.</P>
         )}
@@ -188,14 +220,8 @@ export default function Home() {
             <Chip key={q.key} label={`${q.emoji} ${q.label}`} selected={!!quests[q.key]} onPress={() => toggleQuest(q.key)} color={c.green} />
           ))}
         </View>
-        <P style={{ marginTop: 4 }}>💚 Quick mood tap</P>
-        <View style={{ flexDirection: 'row', marginTop: 6 }}>
-          {MOODS.map((m, i) => (
-            <Text key={i} onPress={() => toggleQuest('mood', true)} style={{ fontSize: 28, marginRight: 10, opacity: quests.mood ? 0.6 : 1 }}>{m}</Text>
-          ))}
-        </View>
         <P style={{ marginTop: 8, color: allDone ? c.green : c.muted }}>
-          {allDone ? '🌷 All done! +5 pts and a flower in your garden.' : 'Finish them all, plus the mood tap, to grow a flower. No pressure if you miss a day.'}
+          {allDone ? '🌷 All done! +5 pts and a flower in your garden.' : 'Finish them all to grow a flower. No pressure if you miss a day.'}
         </P>
         <Text style={{ fontSize: 26, marginTop: 6 }}>{garden > 0 ? '🌷'.repeat(Math.min(garden, 8)) : '🪴'}{owned.includes('sunflower') ? '🌻' : ''}</Text>
       </Card>

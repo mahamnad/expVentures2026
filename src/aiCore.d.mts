@@ -1,0 +1,22 @@
+export type Kind = 'crisis' | 'urgent' | 'medication' | 'diagnosis' | 'relationship' | 'feeling' | 'infant' | 'personal';
+export type Source = { id: string; title: string; source: string; url: string };
+export type Action = 'call988' | 'call911' | 'call811' | 'clinician' | 'community';
+export type BotResult = {
+  ai: boolean;
+  result: 'answer' | 'search' | 'redirect' | 'crisis' | 'urgent' | 'no_match' | 'disabled';
+  kind?: Kind;
+  title?: string;
+  text: string;
+  sources: Source[];
+  actions: Action[];
+};
+export type KBEntry = { id: string; topic: string; title: string; source: string; url: string; keywords: string; text: string };
+export type KB = { version: string; reviewed: boolean; note: string; entries: KBEntry[] };
+export function classify(text: string): Kind | null;
+export function tokens(s: string): string[];
+export function search(kb: KB, query: string, limit?: number): { entry: KBEntry; score: number }[];
+export function toSource(e: KBEntry): Source;
+export function verifyExtractive(answer: string, passages: string[]): boolean;
+export function ruleResult(kind: Kind, kb: KB, query: string): BotResult;
+export function noMatchResult(): BotResult;
+export function searchResult(kb: KB, query: string): BotResult;

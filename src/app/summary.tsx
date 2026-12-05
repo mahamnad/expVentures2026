@@ -1,14 +1,13 @@
 import React from 'react';
 import { View, Share } from 'react-native';
-import { Text } from '../components/Emo';
 import { useApp } from '../store';
-import { MOODS, FLOWS, label } from '../data';
+import { label } from '../data';
 import { medStatus, adherence } from '../logic';
 import { levelStyle } from '../theme';
 import { Card, H, P, Small, Btn, Screen } from '../components/UI';
 
 export default function Summary() {
-  const { c, user, day, checkIns, bleeding, medLog, insights, streak, garden } = useApp();
+  const { c, user, day, checkIns, medLog, insights, streak, garden } = useApp();
   const ins = insights;
   const flagged = checkIns.filter((x: any) => x.level !== 'green').length;
   const meds = user.meds || [];

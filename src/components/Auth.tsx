@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Linking } from 'react-native';
+import { View } from 'react-native';
 import { Text } from './Emo';
 import { useApp } from '../store';
 import { Card, H, P, Small, Btn, Chip, Input, Screen, Seg } from './UI';
@@ -9,13 +9,13 @@ import { Roo } from './Roo';
 import { MOODS } from '../data';
 
 export function Login() {
-  const { c, fs, login, startSignup } = useApp();
+  const { c, fs, login, startSignup, setClinicianMode } = useApp();
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   return (
     <Screen>
       <View style={{ alignItems: 'center', marginBottom: 4 }}><Roo size={150} /></View>
-      <Text style={{ fontSize: 30 * fs, fontWeight: '800', color: c.text, textAlign: 'center' }}>Fourth Trimester Trail</Text>
+      <Text style={{ fontSize: 30 * fs, fontWeight: '800', color: c.text, textAlign: 'center' }}>Roo Care</Text>
       <P style={{ textAlign: 'center', color: c.muted, marginBottom: 18 }}>Hop through postpartum recovery with Roo. Your baby rides along, and everything is shaped around you.</P>
 
       <Card style={{ backgroundColor: c.primarySoft }}>
@@ -30,6 +30,12 @@ export function Login() {
         <Input value={pw} onChangeText={setPw} placeholder="Password" secureTextEntry />
         <Btn kind="ghost" label="Log in" onPress={login} />
         <Small style={{ marginTop: 8 }}>Prototype: no real accounts. Everything you enter stays on this device.</Small>
+      </Card>
+
+      <Card>
+        <H>👩‍⚕️ Are you a clinician?</H>
+        <P style={{ marginBottom: 4 }}>See how a care team follows patients, spots who needs help first, and replies.</P>
+        <Btn kind="ghost" label="Open the clinician demo" onPress={() => setClinicianMode(true)} />
       </Card>
     </Screen>
   );

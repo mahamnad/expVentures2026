@@ -153,3 +153,12 @@ export const WARNING_SIGNS: Record<string, { name: string; speech: string; text:
 };
 
 export const LANGUAGES = ['English', 'Français', 'Español', 'ਪੰਜਾਬੀ (Punjabi)', 'हिन्दी (Hindi)', '中文 (Chinese)', 'தமிழ் (Tamil)', 'اردو (Urdu)', 'العربية (Arabic)', 'Filipino'];
+
+// ---------- blood pressure log ----------
+// Same thresholds as the check-in triage: 160/110+ is severe, 140/90+ is high.
+export function bpAssess(sys: number, dia: number, hasHistory = false) {
+  if (sys >= 160 || dia >= 110) return { level: 'red' as Level, text: 'This reading is in the severe range. Rest, re-check in 15 minutes, and if it is still this high, or you have a bad headache, vision changes or chest pain, call 911 or go to emergency now.' };
+  if (sys >= 140 || dia >= 90) return { level: 'yellow' as Level, text: `This reading is high. Re-check in 15 minutes while resting. If it stays this high, call your provider today${hasHistory ? ', especially with your blood pressure history' : ''}.` };
+  if (sys < 90 || dia < 60) return { level: 'yellow' as Level, text: 'This reading is on the low side. If you feel dizzy or faint, sit or lie down, drink some water, and tell your provider if it keeps happening.' };
+  return { level: 'green' as Level, text: 'This reading is in a typical range. Keep logging so your care team can see your pattern.' };
+}

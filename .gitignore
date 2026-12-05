@@ -1,45 +1,86 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# dependencies
+# Dependencies
 node_modules/
+.pnpm-store/
+.yarn/
 
-# Expo
+# Expo and React Native build output
 .expo/
+.expo-shared/
 dist/
 web-build/
+.web-build/
+.metro/
 expo-env.d.ts
 
-# Native
-.kotlin/
-*.orig.*
+# Generated native projects
+/ios/
+/android/
+
+# Environment variables and local secrets
+# Keep real secrets out of Git in every package/subdirectory.
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+!.env.template
+!**/.env.template
+
+# API credentials and signing materials
 *.jks
+*.keystore
 *.p8
 *.p12
+*.pem
 *.key
 *.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials.json
+service-account*.json
+.netrc
+.npmrc
+.yarnrc
+.yarnrc.yml
 
-# Metro
-.metro-health-check*
+# EAS local credentials and uploads
+.eas/
+eas-build-*.log
+*.apk
+*.aab
+*.ipa
 
-# debug
+# Build, coverage, and debug output
+coverage/
+.nyc_output/
+*.tsbuildinfo
+*.log
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+pnpm-debug.*
+lerna-debug.*
+*.orig.*
+
+# Native and package-manager caches
+.gradle/
+.idea/
+.vscode/
+.cache/
+.dart_tool/
+.kotlin/
 
 # macOS
 .DS_Store
-*.pem
+.AppleDouble
+.LSOverride
 
-# local env files
-.env
-.env.*
-!.env.example
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 
-# typescript
-*.tsbuildinfo
-
+# Example/sample directories
 /example/
-
-# generated native folders
-/ios
-/android
