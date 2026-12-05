@@ -2,6 +2,12 @@
 
 Roo Care is an Expo and React Native postpartum recovery prototype. It includes a recovery trail, check-ins, trackers, community topics, clinician-demo screens, and optional guarded AI search.
 
+## App preview
+
+| Dashboard | Community forum | Clinician demo |
+| --- | --- | --- |
+| ![Roo Care dashboard](assets/readme/dashboard.png) | ![Community forum](assets/readme/forum.png) | ![Clinician demo](assets/readme/clinician_menu.png) |
+
 ## Prerequisites
 
 - Git
